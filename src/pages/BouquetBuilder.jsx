@@ -46,15 +46,15 @@ export default function BouquetBuilder() {
 
     const bouquetSpreads = [
         [0],
-        [-15, 15],
-        [-25, 0, 25],
-        [-35, -12, 12, 35],
-        [-40, -20, 0, 20, 40],
-        [-45, -25, -5, 15, 35, 55],       // 6
-        [-50, -32, -15, 2, 19, 36, 53],   // 7
-        [-55, -38, -22, -6, 10, 26, 42, 58], // 8
-        [-55, -40, -25, -10, 5, 20, 35, 50, 65], // 9
-        [-60, -45, -30, -15, 0, 15, 30, 45, 60, 75] // 10
+        [-10, 10],
+        [-15, 0, 15],
+        [-20, -7, 7, 20],
+        [-25, -12, 0, 12, 25],
+        [-30, -18, -6, 6, 18, 30],       // 6
+        [-35, -23, -11, 0, 11, 23, 35],   // 7
+        [-40, -28, -17, -6, 6, 17, 28, 40], // 8
+        [-45, -34, -22, -11, 0, 11, 22, 34, 45], // 9
+        [-50, -39, -28, -17, -5, 5, 17, 28, 39, 50] // 10
     ];
     const rotations = totalSelected > 0 ? bouquetSpreads[totalSelected - 1] : [];
 
@@ -154,23 +154,37 @@ export default function BouquetBuilder() {
                 {step === 2 && (
                     <div className="w-full flex flex-col md:flex-row gap-12 items-center justify-center mt-8">
                         {/* Render Canvas */}
-                        <div className="relative w-full md:w-1/2 aspect-square flex justify-center items-end pb-16">
+                        <div className="relative w-full md:w-1/2 aspect-square flex justify-center items-end pb-24">
+                            {/* Bouquet Bundle (Stems) */}
+                            <motion.div
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                className="absolute bottom-16 z-0"
+                            >
+                                <svg width="120" height="160" viewBox="0 0 120 160" fill="none" xmlns="http://www.w3.org/2000/svg" className="opacity-40">
+                                    <path d="M50 160L55 80M70 160L65 80M40 160L50 80M80 160L70 80" stroke="black" strokeWidth="2" strokeLinecap="round" />
+                                    <rect x="45" y="90" width="30" height="15" rx="4" fill="black" fillOpacity="0.2" stroke="black" strokeWidth="1" />
+                                    <path d="M45 105C40 115 35 110 30 100M75 105C80 115 85 110 90 100" stroke="black" strokeWidth="1.5" strokeLinecap="round" />
+                                </svg>
+                            </motion.div>
+
                             <AnimatePresence>
                                 {selectedFlowers.map((flower, index) => {
                                     const rot = rotations[index] || 0;
+                                    const yOffset = Math.abs(rot) * 0.5; // Slight upward arch
                                     return (
                                         <motion.div
                                             key={flower.uniqueId || flower.id + "-" + index}
                                             className="absolute origin-bottom"
                                             initial={{ scale: 0, opacity: 0, y: 50, rotate: 0 }}
-                                            animate={{ scale: 1, opacity: 1, y: 0, rotate: rot }}
+                                            animate={{ scale: 1, opacity: 1, y: -yOffset, rotate: rot }}
                                             transition={{ type: "spring", stiffness: 200, damping: 20, delay: index * 0.05 }}
-                                            style={{ zIndex: index }}
+                                            style={{ zIndex: index + 1, bottom: '80px' }}
                                         >
                                             <img
                                                 src={flower.src}
                                                 alt={flower.name}
-                                                className="w-32 h-32 md:w-48 md:h-48 object-contain drop-shadow-xl mix-blend-multiply"
+                                                className="w-32 h-32 md:w-56 md:h-56 object-contain mix-blend-multiply"
                                                 onError={(e) => {
                                                     e.target.onerror = null;
                                                     e.target.src = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-size="60">🌸</text></svg>`;
